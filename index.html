@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enzy — 2D Engineering Sandbox</title>
+<style>
+:root{color-scheme:dark;--bg:#101318;--panel:#191e26;--panel2:#202733;--line:#303a49;--muted:#91a0b4;--text:#edf3fb;--blue:#66aaff;--green:#64dba0;--yellow:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif;height:100vh;overflow:hidden}
+header{height:58px;background:#151a21;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 18px}.brand{font-size:19px;font-weight:800;letter-spacing:.4px}.brand b{color:var(--blue)}.sub{color:var(--muted);font-size:12px}.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:7px;cursor:pointer;font:inherit}button:hover{border-color:#6687b1;background:#273447}button.primary{background:#2869b5;border-color:#367bc9}button.run{background:#176b4a;border-color:#23865e}button.danger{color:#ff9c9c}
+main{height:calc(100vh - 58px);display:grid;grid-template-columns:220px minmax(300px,1fr) 260px}
+aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}aside.right{border-right:0;border-left:1px solid var(--line)}
+h3{font-size:11px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;margin:5px 0 12px}.group{margin-bottom:22px}.parts{display:grid;grid-template-columns:1fr 1fr;gap:7px}.part{padding:10px 7px;text-align:left;min-height:65px;font-size:12px}.part .ico{display:block;font-size:20px;margin-bottom:5px}.part.active{border-color:var(--blue);background:#20344d}
+#stage{position:relative;min-width:0;overflow:hidden;background:#11161d}canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.hint{position:absolute;left:14px;bottom:14px;background:#171e28df;border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--muted);font-size:12px;pointer-events:none}
+.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#687789}.dot.on{background:var(--green);box-shadow:0 0 10px #64dba0}
+#inspector{font-size:13px;color:var(--muted)}.empty{padding:16px 8px;text-align:center;line-height:1.6}.field{margin:13px 0}.field label{display:block;margin-bottom:6px;color:var(--muted);font-size:12px}.field input,.field select{width:100%;background:#11161d;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:9px;font:inherit}.field input[type=checkbox]{width:auto}.readout{padding:12px;background:#11161d;border:1px solid var(--line);border-radius:8px;margin-top:12px}.readout strong{color:var(--green);font-size:20px;display:block;margin-top:4px}
+#toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#253448;border:1px solid #486789;padding:9px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.show{opacity:1}
+@media(max-width:850px){main{grid-template-columns:160px minmax(250px,1fr)}aside.right{display:none}.parts{grid-template-columns:1fr 1fr}.part{padding:7px 4px}}
+</style></head>
+<body>
+<header><div class="brand">ENZY<b>.</b></div><div class="sub">2D ENGINEERING SANDBOX</div><div class="status"><span id="led" class="dot"></span><span id="simText">Simulation stopped</span></div><div class="top-actions"><button id="saveBtn">Save</button><button id="loadBtn">Load</button><button id="clearBtn">Clear</button><button id="runBtn" class="primary run">▶ Run simulation</button></div></header>
+<main>
+<aside><div class="group"><h3>Components</h3><div class="parts" id="palette">
+<button class="part active" data-type="switch"><span class="ico">⏻</span>Switch</button>
+<button class="part" data-type="lamp"><span class="ico">💡</span>Light</button>
+<button class="part" data-type="battery"><span class="ico">🔋</span>Battery</button>
+<button class="part" data-type="and"><span class="ico">&amp;</span>AND gate</button>
+<button class="part" data-type="or"><span class="ico">≥1</span>OR gate</button>
+<button class="part" data-type="not"><span class="ico">¬</span>NOT gate</button>
+<button class="part" data-type="xor"><span class="ico">⊕</span>XOR gate</button>
+<button class="part" data-type="timer"><span class="ico">◷</span>Timer</button>
+<button class="part" data-type="counter"><span class="ico">#</span>Counter</button>
+<button class="part" data-type="screen"><span class="ico">▣</span>Screen</button>
+</div></div><div class="group"><h3>Tools</h3><button id="wireTool" style="width:100%;margin-bottom:7px">⌁ Wire tool</button><button id="selectTool" style="width:100%;margin-bottom:7px">↖ Select / move</button><button id="deleteTool" class="danger" style="width:100%">⌫ Delete selected</button></div><div class="group"><h3>Quick guide</h3><div class="sub" style="line-height:1.7">1. Pick a component.<br>2. Click the workspace to place it.<br>3. Choose Wire, then click an output pin and an input pin.<br>4. Select a switch to toggle it.<br>5. Run the simulation.</div></div></aside>
+<section id="stage"><canvas id="board"></canvas><div class="hint" id="hint">Place a component • Select Wire to connect pins • Space: run / pause</div><div id="toast"></div></section>
+<aside class="right"><h3>Inspector</h3><div id="inspector"><div class="empty">Select a component to inspect its properties.</div></div><div class="readout"><span class="sub">CIRCUIT STATUS</span><strong id="countReadout">0 components</strong><span class="sub" id="wireReadout">0 connections</span></div></aside>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+let parts=[],wires=[],selected=null,tool='place',placing='switch',running=false,wireStart=null,drag=null,clock=0;
+const defs={
+ switch:{name:'Switch',ins:0,outs:1,w:76,h:54},lamp:{name:'Light',ins:1,outs:0,w:76,h:54},
+ battery:{name:'Battery',ins:0,outs:1,w:76,h:54},and:{name:'AND gate',ins:2,outs:1,w:82,h:62},or:{name:'OR gate',ins:2,outs:1,w:82,h:62},not:{name:'NOT gate',ins:1,outs:1,w:82,h:62},xor:{name:'XOR gate',ins:2,outs:1,w:82,h:62},timer:{name:'Timer',ins:0,outs:1,w:82,h:58},counter:{name:'Counter',ins:1,outs:1,w:82,h:58},screen:{name:'Screen',ins:1,outs:0,w:112,h:76}
+};
+const $=id=>document.getElementById(id),id=()=>Math.random().toString(36).slice(2,10);
+function resize(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);draw()}new ResizeObserver(resize).observe(stage);
+function point(p,side,i){let d=defs[p.type],x=p.x,y=p.y;if(side==='in')return{x:x-d.w/2,y:y-d.h/2+((i+1)*d.h/(d.ins+1))};return{x:x+d.w/2,y:y-d.h/2+((i+1)*d.h/(d.outs+1))}}
+function add(type,x,y){let d=defs[type];let p={id:id(),type,x,y,on:false,value:0,label:d.name,delay:2};parts.push(p);selected=p.id;draw();inspect()}
+function getPin(x,y){for(const p of parts){for(let i=0;i<defs[p.type].ins;i++){let q=point(p,'in',i);if(Math.hypot(q.x-x,q.y-y)<11)return{part:p.id,side:'in',index:i}}for(let i=0;i<defs[p.type].outs;i++){let q=point(p,'out',i);if(Math.hypot(q.x-x,q.y-y)<11)return{part:p.id,side:'out',index:i}}}return null}
+function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#11161d';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#202a36';ctx.lineWidth=1;for(let x=0;x<w;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+for(const wire of wires){let a=parts.find(p=>p.id===wire.from.part),b=parts.find(p=>p.id===wire.to.part);if(!a||!b)continue;let s=point(a,'out',wire.from.index),e=point(b,'in',wire.to.index),active=!!(b.inputs&&b.inputs[wire.to.index]);ctx.strokeStyle=active?'#64dba0':'#6b849e';ctx.lineWidth=active?3:2;ctx.beginPath();let mid=(s.x+e.x)/2;ctx.moveTo(s.x,s.y);ctx.bezierCurveTo(mid,s.y,mid,e.y,e.x,e.y);ctx.stroke()}
+for(const p of parts){let d=defs[p.type],x=p.x-d.w/2,y=p.y-d.h/2;ctx.fillStyle=selected===p.id?'#243c57':'#202a36';ctx.strokeStyle=selected===p.id?'#75b8ff':'#3b4a5d';ctx.lineWidth=selected===p.id?2:1.3;roundRect(x,y,d.w,d.h,8);ctx.fill();ctx.stroke();ctx.fillStyle='#eaf2fc';ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.fillText(p.label||d.name,p.x,y+17);
+if(p.type==='switch'){ctx.strokeStyle=p.on?'#64dba0':'#8191a5';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x-17,p.y+8);ctx.lineTo(p.x+17,p.y+(p.on?8:-5));ctx.stroke();ctx.fillStyle=p.on?'#64dba0':'#77879b';ctx.beginPath();ctx.arc(p.x-17,p.y+8,4,0,7);ctx.arc(p.x+17,p.y+8,4,0,7);ctx.fill()}
+if(p.type==='lamp'){ctx.fillStyle=p.inputs?.[0]?'#ffd166':'#536174';ctx.beginPath();ctx.arc(p.x,p.y+5,12,0,7);ctx.fill();ctx.fillStyle='#9aa9ba';ctx.fillRect(p.x-7,p.y+17,14,3)}
+if(p.type==='battery'){ctx.fillStyle='#64dba0';ctx.font='bold 20px system-ui';ctx.fillText('−  +',p.x,p.y+17)}
+if(['and','or','not','xor'].includes(p.type)){ctx.fillStyle='#b9c9dc';ctx.font='bold 20px system-ui';ctx.fillText(({and:'&',or:'≥1',not:'¬',xor:'⊕'})[p.type],p.x,p.y+22)}
+if(p.type==='screen'){ctx.fillStyle='#09121a';roundRect(x+9,y+25,d.w-18,38,4);ctx.fill();ctx.fillStyle='#64dba0';ctx.font='bold 16px monospace';ctx.fillText(String(p.inputs?.[0]??'—'),p.x,y+49)}
+if(p.type==='timer'||p.type==='counter'){ctx.fillStyle='#9fb0c4';ctx.font='12px monospace';ctx.fillText(p.type==='timer'?p.value.toFixed(1)+'s':String(p.value),p.x,y+40)}
+for(let i=0;i<d.ins;i++){let q=point(p,'in',i);ctx.fillStyle='#83a5c8';ctx.beginPath();ctx.arc(q.x,q.y,5,0,7);ctx.fill()}
+for(let i=0;i<d.outs;i++){let q=point(p,'out',i);ctx.fillStyle=p.output?'#64dba0':'#83a5c8';ctx.beginPath();ctx.arc(q.x,q.y,5,0,7);ctx.fill()}
+}
+if(wireStart){let q=parts.find(p=>p.id===wireStart.part);if(q){let s=point(q,'out',wireStart.index);ctx.strokeStyle='#ffd166';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();ctx.setLineDash([])}}
+$('countReadout').textContent=parts.length+' components';$('wireReadout').textContent=wires.length+' connections';
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+let mouse={x:0,y:0};canvas.addEventListener('mousemove',e=>{let r=canvas.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};if(drag){drag.p.x=mouse.x-drag.dx;drag.p.y=mouse.y-drag.dy;draw()}else if(wireStart)draw()});
+canvas.addEventListener('mousedown',e=>{let r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,pin=getPin(x,y);
+if(tool==='wire'){if(pin?.side==='out'){wireStart=pin;draw()}else if(pin?.side==='in'&&wireStart){if(pin.part!==wireStart.part&&!wires.some(w=>w.to.part===pin.part&&w.to.index===pin.index)){wires.push({id:id(),from:wireStart,to:pin});toast('Wire connected')}wireStart=null;draw()}else if(!pin)wireStart=null;return}
+if(tool==='delete'){let p=parts.find(p=>Math.abs(p.x-x)<defs[p.type].w/2+4&&Math.abs(p.y-y)<defs[p.type].h/2+4);if(p){parts=parts.filter(q=>q.id!==p.id);wires=wires.filter(w=>w.from.part!==p.id&&w.to.part!==p.id);selected=null;inspect();draw()}return}
+let p=[...parts].reverse().find(p=>Math.abs(p.x-x)<defs[p.type].w/2&&Math.abs(p.y-y)<defs[p.type].h/2);
+if(p){selected=p.id;if(p.type==='switch'&&!running){p.on=!p.on;simulate()}inspect();drag={p,dx:x-p.x,dy:y-p.y};draw()}else if(tool==='place'&&!running){add(placing,x,y)}else{selected=null;inspect();draw()}
+});
+canvas.addEventListener('mouseup',()=>drag=null);
+function inspect(){let p=parts.find(p=>p.id===selected),el=$('inspector');if(!p){el.innerHTML='<div class="empty">Select a component to inspect its properties.</div>';return}
+el.innerHTML='<div class="field"><label>Component</label><strong style="color:#edf3fb">'+defs[p.type].name+'</strong></div><div class="field"><label>Label</label><input id="labelInput" maxlength="22" value="'+esc(p.label)+'"></div>'+(p.type==='timer'?'<div class="field"><label>Duration (seconds)</label><input id="delayInput" type="number" min=".1" max="60" step=".1" value="'+p.delay+'"></div>':'')+(p.type==='switch'?'<div class="field"><label>Switch state</label><button id="toggleInput">'+(p.on?'ON':'OFF')+'</button></div>':'')+'<div class="field"><label>Signal output</label><strong style="color:'+(p.output?'#64dba0':'#91a0b4')+'">'+(p.output?'HIGH / 1':'LOW / 0')+'</strong></div><button id="removeInput" class="danger" style="width:100%">Delete component</button>';
+$('labelInput').onchange=e=>{p.label=e.target.value||defs[p.type].name;draw()};if($('delayInput'))$('delayInput').onchange=e=>p.delay=Math.max(.1,Number(e.target.value)||2);if($('toggleInput'))$('toggleInput').onclick=()=>{p.on=!p.on;simulate();inspect();draw()};$('removeInput').onclick=()=>{parts=parts.filter(q=>q.id!==p.id);wires=wires.filter(w=>w.from.part!==p.id&&w.to.part!==p.id);selected=null;inspect();draw()}
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function simulate(){let values=new Map(parts.map(p=>[p.id,p.type==='switch'?p.on:p.type==='battery'?true:false]));for(let pass=0;pass<parts.length+1;pass++){for(let p of parts){let ins=Array(defs[p.type].ins).fill(false);for(let w of wires.filter(w=>w.to.part===p.id)){ins[w.to.index]=!!values.get(w.from.part)}p.inputs=ins;let out=false;switch(p.type){case'switch':out=p.on;break;case'battery':out=true;break;case'and':out=ins.length===2&&ins.every(Boolean);break;case'or':out=ins.some(Boolean);break;case'not':out=!ins[0];break;case'xor':out=!!ins[0]!==!!ins[1];break;case'timer':p.value=running?(p.value+0.05)%p.delay:0;out=p.value>=p.delay-.05;break;case'counter':if(ins[0]&&!p.lastIn)p.value=(p.value||0)+1;p.lastIn=ins[0];out=p.value>0;break;}p.output=out;values.set(p.id,out)}}draw()}
+let tick=null;function setRun(v){running=v;$('led').classList.toggle('on',v);$('simText').textContent=v?'Simulation running':'Simulation stopped';$('runBtn').textContent=v?'Ⅱ Pause simulation':'▶ Run simulation';if(tick)clearInterval(tick);if(v)tick=setInterval(()=>{clock+=.05;simulate()},50);simulate()}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500)}
+document.querySelectorAll('.part').forEach(b=>b.onclick=()=>{document.querySelectorAll('.part').forEach(x=>x.classList.remove('active'));b.classList.add('active');placing=b.dataset.type;tool='place';$('hint').textContent='Click the workspace to place '+defs[placing].name.toLowerCase()});
+$('wireTool').onclick=()=>{tool='wire';wireStart=null;$('hint').textContent='Click an output pin, then an input pin to connect them'};
+$('selectTool').onclick=()=>{tool='select';$('hint').textContent='Click and drag components to move them'};
+$('deleteTool').onclick=()=>{tool='delete';$('hint').textContent='Click a component to delete it'};
+$('runBtn').onclick=()=>setRun(!running);
+$('clearBtn').onclick=()=>{if(confirm('Clear the entire circuit?')){parts=[];wires=[];selected=null;setRun(false);inspect();draw()}};
+$('saveBtn').onclick=()=>{localStorage.setItem('enzy-circuit',JSON.stringify({parts,wires}));toast('Circuit saved in this browser')};
+$('loadBtn').onclick=()=>{try{let d=JSON.parse(localStorage.getItem('enzy-circuit'));if(!d)throw 0;parts=d.parts||[];wires=d.wires||[];selected=null;inspect();draw();toast('Circuit loaded')}catch{toast('No saved circuit found')}};
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();setRun(!running)}if((e.key==='Delete'||e.key==='Backspace')&&selected){let p=selected;parts=parts.filter(x=>x.id!==p);wires=wires.filter(w=>w.from.part!==p&&w.to.part!==p);selected=null;inspect();draw()}if(e.key==='Escape'){wireStart=null;tool='select';draw()}});
+resize();inspect();draw();
+})();
+</script></body></html>
