@@ -2,125 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Enzy — Redstone Lab</title>
+<title>Enzy — 3D Redstone Lab</title>
 <style>
-:root{color-scheme:dark;--bg:#111713;--panel:#1b241e;--panel2:#263329;--line:#3a4a3e;--text:#edf5e9;--muted:#a0b29f;--accent:#82c76c;--red:#c94c42;--gold:#e5bd61}
+:root{color-scheme:dark;--bg:#101722;--panel:#182331;--panel2:#243449;--line:#354b62;--text:#edf5ff;--muted:#9aacc0;--accent:#55baff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif;height:100vh;overflow:hidden}
-header{height:58px;background:#19221b;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}.brand{font-size:20px;font-weight:900;letter-spacing:1px}.brand b{color:var(--accent)}.sub,.muted{color:var(--muted);font-size:12px}.actions{margin-left:auto;display:flex;gap:7px}
-button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 11px;font:inherit;cursor:pointer}button:hover{border-color:#83b978;background:#344735}button.primary{background:#397c37;border-color:#579b4d}button.active{outline:2px solid var(--accent);background:#334b31}
-main{height:calc(100vh - 58px);display:grid;grid-template-columns:205px minmax(200px,1fr) 225px}
+header{height:58px;background:#172332;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}.brand{font-size:20px;font-weight:900;letter-spacing:1px}.brand b{color:var(--accent)}.sub,.muted{color:var(--muted);font-size:12px}.actions{margin-left:auto;display:flex;gap:7px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 11px;font:inherit;cursor:pointer}button:hover{border-color:#65bfff;background:#304963}button.primary{background:#17649a;border-color:#3b9fe0}button.active{outline:2px solid var(--accent);background:#244c6c}
+main{height:calc(100vh - 58px);display:grid;grid-template-columns:205px minmax(200px,1fr) 245px}
 aside{background:var(--panel);padding:13px;overflow:auto;border-right:1px solid var(--line)}aside.right{border:0;border-left:1px solid var(--line)}
-h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:4px 0 10px}.section{margin-bottom:18px}.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tile{min-height:61px;text-align:left;padding:7px;font-size:11px}.tile .emoji{font-size:20px;display:block;margin-bottom:3px}.tile.active{border-color:var(--accent);background:#30442e}
-#world{position:relative;min-width:0;background:#263b2c}canvas{display:block;width:100%;height:100%;cursor:crosshair;image-rendering:pixelated}.help{position:absolute;bottom:12px;left:12px;background:#111bdf0;border:1px solid #52664e;background:#18251ddd;border-radius:7px;padding:8px 11px;color:#c4d4bf;font-size:11px;pointer-events:none}
-.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input{width:100%;background:#111913;border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--text)}.readout{padding:10px;background:#121a14;border:1px solid var(--line);border-radius:7px;margin-top:14px}.readout strong{display:block;font-size:20px;color:var(--accent)}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.led{width:8px;height:8px;border-radius:50%;background:#657365}.led.on{background:#7ee66b;box-shadow:0 0 10px #7ee66b}
-#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:7px;background:#293d2a;border:1px solid #668b5d;opacity:0;pointer-events:none;transition:.2s}#toast.show{opacity:1}
-@media(max-width:760px){main{grid-template-columns:145px 1fr}aside.right{display:none}.tile{padding:5px;font-size:10px}}
-</style></head>
+h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:4px 0 10px}.section{margin-bottom:18px}.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tile{min-height:61px;text-align:left;padding:7px;font-size:11px}.tile .emoji{font-size:20px;display:block;margin-bottom:3px}
+#world{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#294b6a,#111d2b 75%)}#view{width:100%;height:100%;display:block;cursor:crosshair}.help{position:absolute;bottom:12px;left:12px;background:#101b2bdc;border:1px solid #42617d;border-radius:7px;padding:8px 11px;color:#c4d9ee;font-size:11px;pointer-events:none}
+.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input{width:100%;background:#111913;border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--text)}.readout{padding:10px;background:#111c2a;border:1px solid var(--line);border-radius:7px;margin-top:14px}.readout strong{display:block;font-size:20px;color:var(--accent)}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.led{width:8px;height:8px;border-radius:50%;background:#657365}.led.on{background:#78d7ff;box-shadow:0 0 12px #48baff}
+textarea{width:100%;height:180px;resize:vertical;background:#0c1622;color:#dff2ff;border:1px solid #42617d;border-radius:6px;padding:9px;font:12px/1.5 ui-monospace,monospace}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:7px;background:#173a55;border:1px solid #4d9bd0;opacity:0;pointer-events:none;transition:.2s}#toast.show{opacity:1}
+@media(max-width:760px){main{grid-template-columns:145px 1fr}aside.right{display:none}.tile{padding:5px;font-size:10px}.sub{display:none}}
+</style>
+</head>
 <body>
-<header><div class="brand">ENZY<b>.</b></div><div class="sub">REDSTONE LAB · 2D BLOCK ENGINEERING</div><div class="status"><span id="led" class="led"></span><span id="simText">Paused</span></div><div class="actions"><button id="save">Save</button><button id="load">Load</button><button id="clear">Clear</button><button id="run" class="primary">▶ Start</button></div></header>
+<header><div class="brand">ENZY<b>.</b></div><div class="sub">3D REDSTONE LAB · BUILD LOGIC</div><div class="status"><span id="led" class="led"></span><span id="simText">Paused</span></div><div class="actions"><button id="save">Save</button><button id="load">Load</button><button id="clear">Clear</button><button id="run" class="primary">▶ Start</button></div></header>
 <main>
 <aside><div class="section"><h3>Blocks</h3><div class="palette" id="palette">
-<button class="tile active" data-t="stone"><span class="emoji">🪨</span>Stone</button>
-<button class="tile" data-t="dust"><span class="emoji">🔴</span>Redstone dust</button>
-<button class="tile" data-t="lever"><span class="emoji">🕹️</span>Lever</button>
-<button class="tile" data-t="button"><span class="emoji">🔘</span>Button</button>
-<button class="tile" data-t="torch"><span class="emoji">🕯️</span>Redstone torch</button>
-<button class="tile" data-t="repeater"><span class="emoji">🔻</span>Repeater</button>
-<button class="tile" data-t="comparator"><span class="emoji">🔺</span>Comparator</button>
-<button class="tile" data-t="lamp"><span class="emoji">💡</span>Redstone lamp</button>
-<button class="tile" data-t="piston"><span class="emoji">⬜</span>Piston</button>
-<button class="tile" data-t="door"><span class="emoji">🚪</span>Iron door</button>
-<button class="tile" data-t="target"><span class="emoji">🎯</span>Target block</button>
-<button class="tile" data-t="gate_and"><span class="emoji">∧</span>AND gate</button>
-<button class="tile" data-t="gate_or"><span class="emoji">∨</span>OR gate</button>
-<button class="tile" data-t="gate_not"><span class="emoji">¬</span>NOT gate</button>
-<button class="tile" data-t="gate_xor"><span class="emoji">⊕</span>XOR gate</button>
-<button class="tile" data-t="screen"><span class="emoji">▣</span>HTML screen</button>
-<button class="tile" data-t="air"><span class="emoji">🧹</span>Eraser</button>
-</div></div>
+<button class="tile active" data-t="stone"><span class="emoji">🪨</span>Stone</button><button class="tile" data-t="dust"><span class="emoji">🔴</span>Redstone dust</button>
+<button class="tile" data-t="lever"><span class="emoji">🕹️</span>Lever</button><button class="tile" data-t="button"><span class="emoji">🔘</span>Button</button>
+<button class="tile" data-t="torch"><span class="emoji">🕯️</span>Redstone torch</button><button class="tile" data-t="repeater"><span class="emoji">🔻</span>Repeater</button>
+<button class="tile" data-t="comparator"><span class="emoji">🔺</span>Comparator</button><button class="tile" data-t="lamp"><span class="emoji">💡</span>Redstone lamp</button>
+<button class="tile" data-t="piston"><span class="emoji">⬜</span>Piston</button><button class="tile" data-t="door"><span class="emoji">🚪</span>Iron door</button>
+<button class="tile" data-t="target"><span class="emoji">🎯</span>Target block</button><button class="tile" data-t="gate_and"><span class="emoji">∧</span>AND gate</button>
+<button class="tile" data-t="gate_or"><span class="emoji">∨</span>OR gate</button><button class="tile" data-t="gate_not"><span class="emoji">¬</span>NOT gate</button>
+<button class="tile" data-t="gate_xor"><span class="emoji">⊕</span>XOR gate</button><button class="tile" data-t="screen"><span class="emoji">▣</span>HTML screen</button>
+<button class="tile" data-t="air"><span class="emoji">🧹</span>Eraser</button></div></div>
 <div class="section"><h3>Tools</h3><button id="paint" class="active" style="width:100%;margin-bottom:6px">✎ Build / paint</button><button id="inspect" style="width:100%;margin-bottom:6px">↖ Inspect / toggle</button><button id="erase" style="width:100%">⌫ Erase</button></div>
-<div class="section"><h3>How to play</h3><div class="muted" style="line-height:1.7">Paint blocks onto the grid. Place redstone dust beside a lever and lamp to connect them. Start the simulation to see power flow.<br><br>• Click a lever to toggle it<br>• Click a button to pulse it<br>• Right-click to erase<br>• WASD / arrows to move<br>• Mouse wheel to zoom<br>• Space to start / pause</div></div></aside>
-<section id="world"><canvas id="board"></canvas><div class="help">Grid world · Redstone connects to neighboring dust · Space: simulation</div><div id="toast"></div></section>
+<div class="section"><h3>Controls</h3><div class="muted" style="line-height:1.7">Left click: place / select<br>Right click: erase<br>Drag: orbit camera<br>Scroll: zoom<br>WASD: move camera<br>Space: start / pause<br><br>Blue light gives the lab its cool glow. Use the inspector to edit screen HTML.</div></div></aside>
+<section id="world"><canvas id="view"></canvas><div class="help">3D build space · Drag to orbit · Scroll to zoom · Space: simulation</div><div id="toast"></div></section>
 <aside class="right"><h3>Block inspector</h3><div id="info" class="muted">Select a block to see its state and settings.</div><div class="readout"><span class="muted">WORLD STATUS</span><strong id="blockCount">0 blocks</strong><span id="powerCount" class="muted">0 powered</span></div><div class="readout"><span class="muted">SELECTED BLOCK</span><div id="selectedName" style="margin-top:6px;color:var(--text)">None</div></div></aside>
 </main>
-<script>
-(()=> {
-const canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),world=document.getElementById('world');
-const $=id=>document.getElementById(id), TILE=40;
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('view'),world=$('world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x17283a);scene.fog=new THREE.Fog(0x17283a,22,65);
+const camera=new THREE.PerspectiveCamera(55,1,.1,150);camera.position.set(11,12,15);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=5;controls.maxDistance=38;
+scene.add(new THREE.HemisphereLight(0x9acfff,0x263244,1.15));
+const keyLight=new THREE.DirectionalLight(0xc8e6ff,2.2);keyLight.position.set(-8,16,7);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);keyLight.shadow.camera.left=-25;keyLight.shadow.camera.right=25;keyLight.shadow.camera.top=25;keyLight.shadow.camera.bottom=-25;scene.add(keyLight);
+const blueLight=new THREE.PointLight(0x168cff,95,34,2);blueLight.position.set(3,7,2);scene.add(blueLight);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x263b4e,roughness:.88}));floor.rotation.x=-Math.PI/2;floor.position.y=-.52;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(80,80,0x47708e,0x34516b);grid.position.y=-.505;scene.add(grid);
+const blocks=new Map();let selected=null,placing='stone',tool='paint',running=false;const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),.5);
 const names={air:'Air',stone:'Stone',dust:'Redstone dust',lever:'Lever',button:'Button',torch:'Redstone torch',repeater:'Repeater',comparator:'Comparator',lamp:'Redstone lamp',piston:'Piston',door:'Iron door',target:'Target block',gate_and:'AND logic gate',gate_or:'OR logic gate',gate_not:'NOT logic gate',gate_xor:'XOR logic gate',screen:'Programmable screen'};
-const colors={stone:'#788477',dust:'#7c2925',lever:'#9a7950',button:'#a9a9a0',torch:'#d78b38',repeater:'#9d8b70',comparator:'#b6a17d',lamp:'#9b8a50',piston:'#a6b2a4',door:'#87938c',target:'#b48d65',gate_and:'#527caa',gate_or:'#527caa',gate_not:'#527caa',gate_xor:'#527caa',screen:'#284d68'};
-let blocks=new Map(),selected=null,placing='stone',tool='paint',running=false,cam={x:0,y:0,zoom:1},buttons=new Map(),lastTick=0;
-const key=(x,y)=>x+','+y, get=(x,y)=>blocks.get(key(x,y)), put=(x,y,type)=>{if(type==='air')blocks.delete(key(x,y));else blocks.set(key(x,y),{x,y,type,on:false,power:0,signal:0,delay:2,orientation:0,pressedUntil:0,html:'<h1 style="font-family:system-ui;color:#76d66b">Hello, Enzy!</h1><p>My screen is running HTML.</p>'})};
-function resize(){let r=world.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);draw()}new ResizeObserver(resize).observe(world);
-function screenToTile(px,py){return{x:Math.floor((px-canvas.clientWidth/2)/ (TILE*cam.zoom)+cam.x),y:Math.floor((py-canvas.clientHeight/2)/(TILE*cam.zoom)+cam.y)}}
-function tileRect(x,y){let s=TILE*cam.zoom;return{x:(x-cam.x)*s+canvas.clientWidth/2-s/2,y:(y-cam.y)*s+canvas.clientHeight/2-s/2,s}}
-function neighbors(b){return [[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>get(b.x+dx,b.y+dy))}
-function isSource(b){return b&&(b.type==='lever'&&b.on||b.type==='button'&&b.pressedUntil>Date.now()||b.type==='torch'&&b.power>0||b.type.startsWith('gate_')&&b.power>0)}
-function evaluate(){let list=[...blocks.values()];for(let b of list)b.power=0;
-for(let pass=0;pass<list.length+2;pass++){
- for(let b of list){let near=neighbors(b),adj=near.map(n=>n?.power||0),source=near.some(n=>n&&isSource(n));
- if(b.type==='lever')b.power=b.on?15:0;
- else if(b.type==='button')b.power=b.pressedUntil>Date.now()?15:0;
- else if(b.type==='torch'){let attached=near.some(n=>n&&n.type!=='dust'&&n.type!=='air'&&n.type!=='torch'&&n.power>0);b.power=attached?0:15}
- else if(b.type==='dust'){b.power=Math.max(0,...near.map(n=>n?.type==='dust'?n.power:((n&&['lever','button','torch','repeater','comparator'].includes(n.type)||n.type.startsWith('gate_'))?n.power:0)))-1;if(source)b.power=15}
- else if(b.type==='repeater'){let back=near[(b.orientation+2)%4];b.power=back&&back.power>0?15:0}
- else if(b.type==='comparator'){let vals=near.map(n=>n?.power||0);b.power=vals[0]>=Math.max(vals[1],vals[3])?vals[0]:0}
- else if(b.type.startsWith('gate_')){let inputs=near.filter(n=>n&&n.type==='dust').map(n=>n.power>0);let active=inputs.filter(Boolean).length;if(b.type==='gate_and')b.power=inputs.length>=2&&active===inputs.length?15:0;else if(b.type==='gate_or')b.power=active>0?15:0;else if(b.type==='gate_not')b.power=inputs.length>0&&!inputs[0]?15:0;else if(b.type==='gate_xor')b.power=active%2?15:0}
- else if(['lamp','piston','door','target','screen'].includes(b.type))b.power=Math.max(...adj);
- }
-}
-for(let b of list){if(b.type==='piston'||b.type==='door')b.on=b.power>0; if(b.type==='lamp')b.on=b.power>0;}
-}
-function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;ctx.fillStyle='#304b36';ctx.fillRect(0,0,w,h);let s=TILE*cam.zoom;ctx.strokeStyle='#3c5941';ctx.lineWidth=1;
-let cols=Math.ceil(w/s)+2,rows=Math.ceil(h/s)+2;let sx=Math.floor(cam.x-cols/2),sy=Math.floor(cam.y-rows/2);
-for(let x=sx;x<sx+cols;x++)for(let y=sy;y<sy+rows;y++){let r=tileRect(x,y);ctx.fillStyle=((x+y)&1)?'#304a35':'#324d37';ctx.fillRect(r.x,r.y,s,s);ctx.strokeStyle='#3d5a42';ctx.strokeRect(r.x,r.y,s,s)}
-for(let b of blocks.values()){let r=tileRect(b.x,b.y);if(r.x< -s||r.y< -s||r.x>w||r.y>h)continue;paintBlock(b,r)}
-if(selected){let b=get(selected.x,selected.y);if(b){let r=tileRect(b.x,b.y);ctx.strokeStyle='#f5e58a';ctx.lineWidth=2;ctx.strokeRect(r.x+1,r.y+1,r.s-2,r.s-2)}}
-$('blockCount').textContent=blocks.size+' blocks';$('powerCount').textContent=[...blocks.values()].filter(b=>b.power>0).length+' powered';
-}
-function paintBlock(b,r){let {x,y,s}=r, pad=Math.max(2,s*.09),cx=x+s/2,cy=y+s/2;
-ctx.fillStyle=colors[b.type]||'#667';ctx.fillRect(x+pad,y+pad,s-2*pad,s-2*pad);
-ctx.strokeStyle='#17251b';ctx.lineWidth=Math.max(1,s*.04);ctx.strokeRect(x+pad,y+pad,s-2*pad,s-2*pad);
-if(b.type==='stone'){ctx.fillStyle='#9aa497';ctx.fillRect(x+s*.18,y+s*.22,s*.18,s*.1);ctx.fillRect(x+s*.58,y+s*.62,s*.22,s*.08)}
-if(b.type==='dust'){ctx.strokeStyle=b.power>0?'#ff5145':'#4c1718';ctx.lineWidth=Math.max(2,s*.13);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-s*.28,cy);ctx.lineTo(cx+s*.28,cy);ctx.moveTo(cx,cy-s*.28);ctx.lineTo(cx,cy+s*.28);ctx.stroke();ctx.fillStyle=b.power>0?'#ff6659':'#a83b35';ctx.beginPath();ctx.arc(cx,cy,s*.12,0,7);ctx.fill()}
-if(b.type==='lever'){ctx.fillStyle='#514333';ctx.fillRect(x+s*.2,y+s*.62,s*.6,s*.18);ctx.strokeStyle=b.on?'#8ff078':'#e1d1a5';ctx.lineWidth=s*.11;ctx.beginPath();ctx.moveTo(cx,cy+s*.18);ctx.lineTo(cx+(b.on?s*.17:-s*.14),cy-s*.25);ctx.stroke();ctx.fillStyle='#e4dfce';ctx.beginPath();ctx.arc(cx+(b.on?s*.17:-s*.14),cy-s*.25,s*.08,0,7);ctx.fill()}
-if(b.type==='button'){ctx.fillStyle=b.pressedUntil>Date.now()?'#f1e8c7':'#74776e';ctx.fillRect(x+s*.25,y+s*.25,s*.5,s*.5)}
-if(b.type==='torch'){ctx.fillStyle='#70492c';ctx.fillRect(cx-s*.08,cy,s*.16,s*.29);ctx.fillStyle=b.power?'#ffdf70':'#d78b38';ctx.beginPath();ctx.arc(cx,cy-s*.07,s*.16,0,7);ctx.fill()}
-if(b.type==='repeater'||b.type==='comparator'){ctx.fillStyle='#eee0bf';ctx.fillRect(x+s*.16,y+s*.38,s*.68,s*.22);ctx.fillStyle='#d84a3f';ctx.beginPath();ctx.arc(cx,cy,s*.11,0,7);ctx.fill();ctx.fillStyle='#f5d6a1';ctx.beginPath();ctx.arc(cx-s*.2,cy,s*.06,0,7);ctx.arc(cx+s*.2,cy,s*.06,0,7);ctx.fill()}
-if(b.type==='lamp'){ctx.fillStyle=b.on?'#fff2a0':'#766943';ctx.fillRect(x+s*.2,y+s*.2,s*.6,s*.6);if(b.on){ctx.strokeStyle='#ffec88';ctx.lineWidth=2;ctx.strokeRect(x+s*.1,y+s*.1,s*.8,s*.8)}}
-if(b.type==='piston'){ctx.fillStyle='#d5ddd2';ctx.fillRect(x+s*.16,y+s*.16,s*.68,s*.68);ctx.fillStyle=b.on?'#d7c6a0':'#69766c';ctx.fillRect(x+s*.28,y+s*.28,s*.44,s*.44)}
-if(b.type==='door'){ctx.fillStyle=b.on?'#5e785e':'#c0c8bb';ctx.fillRect(x+s*.22,y+s*.08,s*.56,s*.84);ctx.fillStyle='#4b5a4a';ctx.beginPath();ctx.arc(x+s*.67,y+s*.52,s*.04,0,7);ctx.fill()}
-if(b.type==='target'){ctx.fillStyle='#f0e5d2';ctx.beginPath();ctx.arc(cx,cy,s*.3,0,7);ctx.fill();ctx.fillStyle='#c84e42';ctx.beginPath();ctx.arc(cx,cy,s*.2,0,7);ctx.fill();ctx.fillStyle='#f0e5d2';ctx.beginPath();ctx.arc(cx,cy,s*.09,0,7);ctx.fill()}
-if(b.type.startsWith('gate_')){ctx.fillStyle='#dce9f3';ctx.font='bold '+Math.max(12,s*.4)+'px system-ui';ctx.textAlign='center';ctx.fillText(({gate_and:'AND',gate_or:'OR',gate_not:'NOT',gate_xor:'XOR'})[b.type],cx,cy+s*.13);ctx.fillStyle=b.power?'#9af17d':'#9db4c8';ctx.fillRect(x+s*.12,y+s*.78,s*.76,s*.07)}
-if(b.type==='screen'){ctx.fillStyle='#07131b';ctx.fillRect(x+s*.12,y+s*.16,s*.76,s*.65);ctx.strokeStyle=b.power?'#8de77b':'#78909b';ctx.strokeRect(x+s*.12,y+s*.16,s*.76,s*.65);ctx.fillStyle=b.power?'#8de77b':'#8ca4ae';ctx.font='bold '+Math.max(8,s*.18)+'px monospace';ctx.textAlign='center';ctx.fillText(b.power?'HTML ON':'HTML',cx,cy+s*.08)}
-if(b.power>0&&b.type!=='dust'&&b.type!=='lever'&&b.type!=='torch'){ctx.fillStyle='#fff2a0';ctx.font='bold '+Math.max(9,s*.2)+'px monospace';ctx.textAlign='right';ctx.fillText(String(b.power),x+s*.9,y+s*.2)}
-}
-function choose(t){placing=t;document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('active',b.dataset.t===t));tool='paint';$('paint').classList.add('active');$('inspect').classList.remove('active');$('erase').classList.remove('active')}
-document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>choose(b.dataset.t));
-$('paint').onclick=()=>{tool='paint';$('paint').classList.add('active');$('inspect').classList.remove('active');$('erase').classList.remove('active')};
-$('inspect').onclick=()=>{tool='inspect';$('inspect').classList.add('active');$('paint').classList.remove('active');$('erase').classList.remove('active')};
-$('erase').onclick=()=>{tool='erase';$('erase').classList.add('active');$('paint').classList.remove('active');$('inspect').classList.remove('active')};
-function select(b){selected=b?{x:b.x,y:b.y}:null;showInfo(b);draw()}
-function showInfo(b){$('selectedName').textContent=b?names[b.type]:'None';if(!b){$('info').textContent='Select a block to see its state and settings.';return}
-$('info').innerHTML='<div class="field"><label>Block type</label><b>'+names[b.type]+'</b></div><div class="field"><label>Grid position</label><span>'+b.x+', '+b.y+'</span></div><div class="field"><label>Power level</label><b style="color:'+(b.power?'#9be77e':'#a0b29f')+'">'+b.power+'/15</b></div>'+(b.type==='repeater'||b.type==='comparator'?'<div class="field"><label>Facing direction</label><button id="rotate">↻ Rotate</button></div>':'')+(b.type==='screen'?'<div class="field"><label>HTML / CSS / JavaScript</label><textarea id="screenCode" spellcheck="false" style="width:100%;height:180px;resize:vertical;background:#101a14;color:#dff2dc;border:1px solid #52664e;border-radius:6px;padding:9px;font:12px/1.5 ui-monospace,monospace"></textarea><div class="muted" style="margin:5px 0">Runs in a sandboxed preview. JavaScript is allowed inside this screen only.</div><iframe id="screenPreview" sandbox="allow-scripts" style="width:100%;height:170px;background:white;border:1px solid #52664e;border-radius:6px"></iframe></div>':'')+(b.type==='lever'?'<div class="field"><button id="toggle">'+(b.on?'Turn OFF':'Turn ON')+'</button></div>':'')+'<div class="muted">Right-click or use Eraser to remove this block.</div>';
-if(b.type==='screen'){const editor=$('screenCode'),preview=$('screenPreview');editor.value=b.html||'';preview.srcdoc=b.html||'';editor.oninput=()=>{b.html=editor.value;preview.srcdoc=b.html;};}if($('toggle'))$('toggle').onclick=()=>{b.on=!b.on;evaluate();showInfo(b);draw()};if($('rotate'))$('rotate').onclick=()=>{b.orientation=(b.orientation+1)%4;evaluate();showInfo(b);draw()}
-}
-function act(e){let r=canvas.getBoundingClientRect(),p=screenToTile(e.clientX-r.left,e.clientY-r.top),b=get(p.x,p.y);if(e.button===2||tool==='erase'){put(p.x,p.y,'air');if(selected?.x===p.x&&selected?.y===p.y)select(null)}
-else if(tool==='inspect'){if(b){if(b.type==='lever'){b.on=!b.on;evaluate()}else if(b.type==='button'){b.pressedUntil=Date.now()+450;evaluate()}select(b)}else select(null)}
-else if(!running){put(p.x,p.y,placing);select(get(p.x,p.y))}
-evaluate();draw()}
-let painting=false;canvas.addEventListener('mousedown',e=>{if(e.button===1){painting=true;dragStart={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};return}painting=true;act(e)});let dragStart=null;
-canvas.addEventListener('mousemove',e=>{if(dragStart){let s=TILE*cam.zoom;cam.x=dragStart.cx-(e.clientX-dragStart.x)/s;cam.y=dragStart.cy-(e.clientY-dragStart.y)/s;draw();return}if(painting&&e.buttons===1&&tool==='paint'){let r=canvas.getBoundingClientRect(),p=screenToTile(e.clientX-r.left,e.clientY-r.top);if(!get(p.x,p.y)||get(p.x,p.y).type!==placing){put(p.x,p.y,placing);evaluate();draw()}}});
-window.addEventListener('mouseup',()=>{painting=false;dragStart=null});canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('wheel',e=>{e.preventDefault();let old=cam.zoom;cam.zoom=Math.max(.55,Math.min(1.8,cam.zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
-function run(v){running=v;$('led').classList.toggle('on',v);$('simText').textContent=v?'Running':'Paused';$('run').textContent=v?'Ⅱ Pause':'▶ Start';if(v){lastTick=Date.now();tick()}draw()}
-function tick(){if(!running)return;evaluate();draw();setTimeout(tick,100)}
+const palette={stone:0x788b9c,dust:0xb52d35,lever:0x98734b,button:0xb6c7d5,torch:0xffa43b,repeater:0x9babb9,comparator:0xb6c3cd,lamp:0xb99b4e,piston:0x9eafbb,door:0x879eae,target:0xb68d6b,gate_and:0x347db4,gate_or:0x347db4,gate_not:0x347db4,gate_xor:0x347db4,screen:0x1b5c83};
+const key=(x,z)=>x+','+z,get=(x,z)=>blocks.get(key(x,z));
+function mat(color,emissive=0){return new THREE.MeshStandardMaterial({color,roughness:.62,metalness:.12,emissive,emissiveIntensity:emissive?1.25:0})}
+function makeMesh(type){const group=new THREE.Group();let base=new THREE.Mesh(new THREE.BoxGeometry(.94,.9,.94),mat(palette[type]||0x778899));base.castShadow=true;base.receiveShadow=true;group.add(base);
+if(type==='dust'){base.scale.set(.9,.08,.9);base.position.y=-.39;const line=new THREE.Mesh(new THREE.BoxGeometry(.72,.035,.12),mat(0xff4b52,0x9c151b));line.position.y=-.32;group.add(line)}
+if(type==='lever'||type==='button'){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.32,10),mat(0x9caab6));stem.position.y=.52;group.add(stem);const cap=new THREE.Mesh(new THREE.SphereGeometry(type==='lever'?.16:.2,16,12),mat(type==='lever'?0xd5a35e:0x9edcff,type==='button'?0x123b55:0));cap.position.y=.72;group.add(cap);group.userData.cap=cap}
+if(type==='torch'){const stick=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.55,10),mat(0x8b572c));stick.position.y=.62;group.add(stick);const flame=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xffb13b,0xff7b12));flame.position.y=.98;group.add(flame);group.userData.flame=flame}
+if(type==='lamp'){const bulb=new THREE.Mesh(new THREE.BoxGeometry(.62,.22,.62),mat(0xffdf83,0));bulb.position.y=.52;group.add(bulb);group.userData.bulb=bulb}
+if(type==='screen'){const face=new THREE.Mesh(new THREE.BoxGeometry(.7,.55,.035),mat(0x06121d,0x073b62));face.position.set(0,.08,.49);group.add(face);group.userData.face=face}
+if(type.startsWith('gate_')){const label=new THREE.Mesh(new THREE.BoxGeometry(.64,.12,.04),mat(0xc6eaff,0x245b82));label.position.set(0,.5,.49);group.add(label)}
+return group}
+function put(x,z,type,data={}){const k=key(x,z),old=blocks.get(k);if(old){scene.remove(old.mesh);blocks.delete(k)}if(type==='air')return;const b={x,z,type,on:false,power:0,html:'<h1 style="font-family:system-ui;color:#168cff">Hello, Enzy!</h1><p>My screen is running HTML.</p>',...data};b.mesh=makeMesh(type);b.mesh.position.set(x,0,z);b.mesh.userData.block=b;scene.add(b.mesh);blocks.set(k,b);return b}
+function neighbors(b){return [[0,-1],[1,0],[0,1],[-1,0]].map(([x,z])=>get(b.x+x,b.z+z))}
+function evaluate(){const list=[...blocks.values()];list.forEach(b=>b.power=0);for(let pass=0;pass<list.length+2;pass++)for(const b of list){const ns=neighbors(b),vals=ns.map(n=>n?.power||0),inputs=ns.filter(n=>n?.type==='dust').map(n=>n.power>0);if(b.type==='lever')b.power=b.on?15:0;else if(b.type==='button')b.power=b.pressedUntil>Date.now()?15:0;else if(b.type==='torch')b.power=15;else if(b.type==='dust')b.power=Math.max(0,...ns.map(n=>n?.power||0))-1;else if(b.type==='repeater')b.power=vals[(b.orientation||0)]>0?15:0;else if(b.type==='comparator')b.power=vals[0]>=Math.max(vals[1],vals[3])?vals[0]:0;else if(b.type.startsWith('gate_')){let n=inputs.filter(Boolean).length;b.power=b.type==='gate_and'?(inputs.length>=2&&n===inputs.length?15:0):b.type==='gate_or'?(n?15:0):b.type==='gate_not'?(inputs.length&&!inputs[0]?15:0):(n%2?15:0)}else if(['lamp','piston','door','target','screen'].includes(b.type))b.power=Math.max(...vals)}for(const b of list){b.on=b.power>0;if(b.type==='lamp'){b.mesh.userData.bulb.material.emissive.setHex(b.on?0xffc84b:0);b.mesh.userData.bulb.material.emissiveIntensity=b.on?2:0}if(b.type==='lever')b.mesh.userData.cap.position.x=b.on?.18:-.18}}
+function updateStats(){$('blockCount').textContent=blocks.size+' blocks';$('powerCount').textContent=[...blocks.values()].filter(b=>b.power>0).length+' powered';}
+function showInfo(b){selected=b||null;$('selectedName').textContent=b?names[b.type]:'None';if(!b){$('info').textContent='Select a block to see its state and settings.';updateStats();return}let html='<div class="field"><label>Block type</label><b>'+names[b.type]+'</b></div><div class="field"><label>Grid position</label>'+b.x+', '+b.z+'</div><div class="field"><label>Power level</label><b style="color:#72caff">'+b.power+'/15</b></div>';if(b.type==='lever')html+='<div class="field"><button id="toggle">'+(b.on?'Turn OFF':'Turn ON')+'</button></div>';if(b.type==='screen')html+='<div class="field"><label>HTML / CSS / JavaScript</label><textarea id="screenCode" spellcheck="false"></textarea><div class="muted">Runs in a sandboxed preview.</div><iframe id="screenPreview" sandbox="allow-scripts" style="width:100%;height:160px;background:white;border:1px solid #42617d;border-radius:6px"></iframe></div>';html+='<div class="muted">Right-click or use Eraser to remove this block.</div>';$('info').innerHTML=html;if(b.type==='lever')$('toggle').onclick=()=>{b.on=!b.on;evaluate();showInfo(b)};if(b.type==='screen'){const editor=$('screenCode'),preview=$('screenPreview');editor.value=b.html;preview.srcdoc=b.html;editor.oninput=()=>{b.html=editor.value;preview.srcdoc=b.html}}updateStats()}
+function choose(t){placing=t;document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('active',b.dataset.t===t));setTool('paint')}
+function setTool(t){tool=t;['paint','inspect','erase'].forEach(id=>$(id).classList.toggle('active',id===t))}
+document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>choose(b.dataset.t));['paint','inspect','erase'].forEach(id=>$(id).onclick=()=>setTool(id));
+function hit(e){const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects([...blocks.values()].map(b=>b.mesh),true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.block)o=o.parent;if(o?.userData.block)return o.userData.block}const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(ground,p))return{x:Math.round(p.x),z:Math.round(p.z),type:'air',empty:true};return null}
+canvas.addEventListener('pointerdown',e=>{if(e.button===2)return;const b=hit(e);if(!b)return;if(b.empty){if(tool==='paint'&&!running){put(b.x,b.z,placing);evaluate();showInfo(get(b.x,b.z))}else if(tool==='erase'){put(b.x,b.z,'air');showInfo(null)}}else if(tool==='erase'){put(b.x,b.z,'air');showInfo(null)}else if(tool==='inspect'){if(b.type==='lever'){b.on=!b.on;evaluate()}if(b.type==='button'){b.pressedUntil=Date.now()+450;evaluate()}showInfo(b)}else if(!running){put(b.x,b.z,placing);evaluate();showInfo(get(b.x,b.z))}updateStats()});canvas.addEventListener('contextmenu',e=>{e.preventDefault();const b=hit(e);if(b&&!b.empty){put(b.x,b.z,'air');showInfo(null)}});
+function resize(){const r=world.getBoundingClientRect();camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height,false)}new ResizeObserver(resize).observe(world);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+function run(v){running=v;$('led').classList.toggle('on',v);$('simText').textContent=v?'Running':'Paused';$('run').textContent=v?'Ⅱ Pause':'▶ Start';if(v)tick();else evaluate()}
+function tick(){if(!running)return;evaluate();if(selected)showInfo(selected);setTimeout(tick,120)}
+$('run').onclick=()=>run(!running);$('clear').onclick=()=>{if(confirm('Clear the whole world?')){for(const b of blocks.values())scene.remove(b.mesh);blocks.clear();showInfo(null)}};
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1400)}
-$('run').onclick=()=>run(!running);
-$('clear').onclick=()=>{if(confirm('Clear the whole world?')){blocks.clear();select(null);evaluate();draw()}};
-$('save').onclick=()=>{localStorage.setItem('enzy-redstone-world',JSON.stringify([...blocks.values()]));toast('World saved in this browser')};
-$('load').onclick=()=>{try{let data=JSON.parse(localStorage.getItem('enzy-redstone-world'));if(!Array.isArray(data))throw 0;blocks=new Map(data.map(b=>[key(b.x,b.y),b]));select(null);evaluate();draw();toast('World loaded')}catch{toast('No saved world found')}};
-window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();run(!running)}if(['ArrowUp','w','W'].includes(e.key))cam.y-=1;if(['ArrowDown','s','S'].includes(e.key))cam.y+=1;if(['ArrowLeft','a','A'].includes(e.key))cam.x-=1;if(['ArrowRight','d','D'].includes(e.key))cam.x+=1;if(e.key==='Escape')select(null);draw()});
-evaluate();resize();select(null);
+$('save').onclick=()=>{localStorage.setItem('enzy-3d-world',JSON.stringify([...blocks.values()].map(({mesh,...b})=>b)));toast('3D world saved')};
+$('load').onclick=()=>{try{const data=JSON.parse(localStorage.getItem('enzy-3d-world'));if(!Array.isArray(data))throw 0;for(const b of blocks.values())scene.remove(b.mesh);blocks.clear();data.forEach(b=>put(b.x,b.z,b.type,b));evaluate();showInfo(null);toast('3D world loaded')}catch{toast('No saved world found')}};
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();run(!running)}if(e.key==='w'||e.key==='ArrowUp')camera.position.z-=.5;if(e.key==='s'||e.key==='ArrowDown')camera.position.z+=.5;if(e.key==='a'||e.key==='ArrowLeft')camera.position.x-=.5;if(e.key==='d'||e.key==='ArrowRight')camera.position.x+=.5});
+evaluate();showInfo(null);resize();
 })();
-</script></body></html>
+</script>
+</body></html>
