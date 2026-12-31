@@ -31,6 +31,11 @@ h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
 <button class="tile" data-t="piston"><span class="emoji">⬜</span>Piston</button>
 <button class="tile" data-t="door"><span class="emoji">🚪</span>Iron door</button>
 <button class="tile" data-t="target"><span class="emoji">🎯</span>Target block</button>
+<button class="tile" data-t="gate_and"><span class="emoji">∧</span>AND gate</button>
+<button class="tile" data-t="gate_or"><span class="emoji">∨</span>OR gate</button>
+<button class="tile" data-t="gate_not"><span class="emoji">¬</span>NOT gate</button>
+<button class="tile" data-t="gate_xor"><span class="emoji">⊕</span>XOR gate</button>
+<button class="tile" data-t="screen"><span class="emoji">▣</span>HTML screen</button>
 <button class="tile" data-t="air"><span class="emoji">🧹</span>Eraser</button>
 </div></div>
 <div class="section"><h3>Tools</h3><button id="paint" class="active" style="width:100%;margin-bottom:6px">✎ Build / paint</button><button id="inspect" style="width:100%;margin-bottom:6px">↖ Inspect / toggle</button><button id="erase" style="width:100%">⌫ Erase</button></div>
@@ -42,10 +47,10 @@ h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
 (()=> {
 const canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),world=document.getElementById('world');
 const $=id=>document.getElementById(id), TILE=40;
-const names={air:'Air',stone:'Stone',dust:'Redstone dust',lever:'Lever',button:'Button',torch:'Redstone torch',repeater:'Repeater',comparator:'Comparator',lamp:'Redstone lamp',piston:'Piston',door:'Iron door',target:'Target block'};
-const colors={stone:'#788477',dust:'#7c2925',lever:'#9a7950',button:'#a9a9a0',torch:'#d78b38',repeater:'#9d8b70',comparator:'#b6a17d',lamp:'#9b8a50',piston:'#a6b2a4',door:'#87938c',target:'#b48d65'};
+const names={air:'Air',stone:'Stone',dust:'Redstone dust',lever:'Lever',button:'Button',torch:'Redstone torch',repeater:'Repeater',comparator:'Comparator',lamp:'Redstone lamp',piston:'Piston',door:'Iron door',target:'Target block',gate_and:'AND logic gate',gate_or:'OR logic gate',gate_not:'NOT logic gate',gate_xor:'XOR logic gate',screen:'Programmable screen'};
+const colors={stone:'#788477',dust:'#7c2925',lever:'#9a7950',button:'#a9a9a0',torch:'#d78b38',repeater:'#9d8b70',comparator:'#b6a17d',lamp:'#9b8a50',piston:'#a6b2a4',door:'#87938c',target:'#b48d65',gate_and:'#527caa',gate_or:'#527caa',gate_not:'#527caa',gate_xor:'#527caa',screen:'#284d68'};
 let blocks=new Map(),selected=null,placing='stone',tool='paint',running=false,cam={x:0,y:0,zoom:1},buttons=new Map(),lastTick=0;
-const key=(x,y)=>x+','+y, get=(x,y)=>blocks.get(key(x,y)), put=(x,y,type)=>{if(type==='air')blocks.delete(key(x,y));else blocks.set(key(x,y),{x,y,type,on:false,power:0,signal:0,delay:2,orientation:0,pressedUntil:0})};
+const key=(x,y)=>x+','+y, get=(x,y)=>blocks.get(key(x,y)), put=(x,y,type)=>{if(type==='air')blocks.delete(key(x,y));else blocks.set(key(x,y),{x,y,type,on:false,power:0,signal:0,delay:2,orientation:0,pressedUntil:0,html:'<h1 style="font-family:system-ui;color:#76d66b">Hello, Enzy!</h1><p>My screen is running HTML.</p>'})};
 function resize(){let r=world.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);draw()}new ResizeObserver(resize).observe(world);
 function screenToTile(px,py){return{x:Math.floor((px-canvas.clientWidth/2)/ (TILE*cam.zoom)+cam.x),y:Math.floor((py-canvas.clientHeight/2)/(TILE*cam.zoom)+cam.y)}}
 function tileRect(x,y){let s=TILE*cam.zoom;return{x:(x-cam.x)*s+canvas.clientWidth/2-s/2,y:(y-cam.y)*s+canvas.clientHeight/2-s/2,s}}
@@ -60,7 +65,8 @@ for(let pass=0;pass<list.length+2;pass++){
  else if(b.type==='dust'){b.power=Math.max(0,...near.map(n=>n?.type==='dust'?n.power:((n&&['lever','button','torch','repeater','comparator'].includes(n.type))?n.power:0)))-1;if(source)b.power=15}
  else if(b.type==='repeater'){let back=near[(b.orientation+2)%4];b.power=back&&back.power>0?15:0}
  else if(b.type==='comparator'){let vals=near.map(n=>n?.power||0);b.power=vals[0]>=Math.max(vals[1],vals[3])?vals[0]:0}
- else if(['lamp','piston','door','target'].includes(b.type))b.power=Math.max(...adj);
+ else if(b.type.startsWith('gate_')){let inputs=near.filter(n=>n&&n.type==='dust').map(n=>n.power>0);let active=inputs.filter(Boolean).length;if(b.type==='gate_and')b.power=inputs.length>=2&&active===inputs.length?15:0;else if(b.type==='gate_or')b.power=active>0?15:0;else if(b.type==='gate_not')b.power=inputs.length>0&&!inputs[0]?15:0;else if(b.type==='gate_xor')b.power=active%2?15:0}
+ else if(['lamp','piston','door','target','screen'].includes(b.type))b.power=Math.max(...adj);
  }
 }
 for(let b of list){if(b.type==='piston'||b.type==='door')b.on=b.power>0; if(b.type==='lamp')b.on=b.power>0;}
@@ -85,6 +91,8 @@ if(b.type==='lamp'){ctx.fillStyle=b.on?'#fff2a0':'#766943';ctx.fillRect(x+s*.2,y
 if(b.type==='piston'){ctx.fillStyle='#d5ddd2';ctx.fillRect(x+s*.16,y+s*.16,s*.68,s*.68);ctx.fillStyle=b.on?'#d7c6a0':'#69766c';ctx.fillRect(x+s*.28,y+s*.28,s*.44,s*.44)}
 if(b.type==='door'){ctx.fillStyle=b.on?'#5e785e':'#c0c8bb';ctx.fillRect(x+s*.22,y+s*.08,s*.56,s*.84);ctx.fillStyle='#4b5a4a';ctx.beginPath();ctx.arc(x+s*.67,y+s*.52,s*.04,0,7);ctx.fill()}
 if(b.type==='target'){ctx.fillStyle='#f0e5d2';ctx.beginPath();ctx.arc(cx,cy,s*.3,0,7);ctx.fill();ctx.fillStyle='#c84e42';ctx.beginPath();ctx.arc(cx,cy,s*.2,0,7);ctx.fill();ctx.fillStyle='#f0e5d2';ctx.beginPath();ctx.arc(cx,cy,s*.09,0,7);ctx.fill()}
+if(b.type.startsWith('gate_')){ctx.fillStyle='#dce9f3';ctx.font='bold '+Math.max(12,s*.4)+'px system-ui';ctx.textAlign='center';ctx.fillText(({gate_and:'AND',gate_or:'OR',gate_not:'NOT',gate_xor:'XOR'})[b.type],cx,cy+s*.13);ctx.fillStyle=b.power?'#9af17d':'#9db4c8';ctx.fillRect(x+s*.12,y+s*.78,s*.76,s*.07)}
+if(b.type==='screen'){ctx.fillStyle='#07131b';ctx.fillRect(x+s*.12,y+s*.16,s*.76,s*.65);ctx.strokeStyle=b.power?'#8de77b':'#78909b';ctx.strokeRect(x+s*.12,y+s*.16,s*.76,s*.65);ctx.fillStyle=b.power?'#8de77b':'#8ca4ae';ctx.font='bold '+Math.max(8,s*.18)+'px monospace';ctx.textAlign='center';ctx.fillText(b.power?'HTML ON':'HTML',cx,cy+s*.08)}
 if(b.power>0&&b.type!=='dust'&&b.type!=='lever'&&b.type!=='torch'){ctx.fillStyle='#fff2a0';ctx.font='bold '+Math.max(9,s*.2)+'px monospace';ctx.textAlign='right';ctx.fillText(String(b.power),x+s*.9,y+s*.2)}
 }
 function choose(t){placing=t;document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('active',b.dataset.t===t));tool='paint';$('paint').classList.add('active');$('inspect').classList.remove('active');$('erase').classList.remove('active')}
@@ -94,8 +102,8 @@ $('inspect').onclick=()=>{tool='inspect';$('inspect').classList.add('active');$(
 $('erase').onclick=()=>{tool='erase';$('erase').classList.add('active');$('paint').classList.remove('active');$('inspect').classList.remove('active')};
 function select(b){selected=b?{x:b.x,y:b.y}:null;showInfo(b);draw()}
 function showInfo(b){$('selectedName').textContent=b?names[b.type]:'None';if(!b){$('info').textContent='Select a block to see its state and settings.';return}
-$('info').innerHTML='<div class="field"><label>Block type</label><b>'+names[b.type]+'</b></div><div class="field"><label>Grid position</label><span>'+b.x+', '+b.y+'</span></div><div class="field"><label>Power level</label><b style="color:'+(b.power?'#9be77e':'#a0b29f')+'">'+b.power+'/15</b></div>'+(b.type==='repeater'||b.type==='comparator'?'<div class="field"><label>Facing direction</label><button id="rotate">↻ Rotate</button></div>':'')+(b.type==='lever'?'<div class="field"><button id="toggle">'+(b.on?'Turn OFF':'Turn ON')+'</button></div>':'')+'<div class="muted">Right-click or use Eraser to remove this block.</div>';
-if($('toggle'))$('toggle').onclick=()=>{b.on=!b.on;evaluate();showInfo(b);draw()};if($('rotate'))$('rotate').onclick=()=>{b.orientation=(b.orientation+1)%4;evaluate();showInfo(b);draw()}
+$('info').innerHTML='<div class="field"><label>Block type</label><b>'+names[b.type]+'</b></div><div class="field"><label>Grid position</label><span>'+b.x+', '+b.y+'</span></div><div class="field"><label>Power level</label><b style="color:'+(b.power?'#9be77e':'#a0b29f')+'">'+b.power+'/15</b></div>'+(b.type==='repeater'||b.type==='comparator'?'<div class="field"><label>Facing direction</label><button id="rotate">↻ Rotate</button></div>':'')+(b.type==='screen'?'<div class="field"><label>HTML / CSS / JavaScript</label><textarea id="screenCode" spellcheck="false" style="width:100%;height:180px;resize:vertical;background:#101a14;color:#dff2dc;border:1px solid #52664e;border-radius:6px;padding:9px;font:12px/1.5 ui-monospace,monospace"></textarea><div class="muted" style="margin:5px 0">Runs in a sandboxed preview. JavaScript is allowed inside this screen only.</div><iframe id="screenPreview" sandbox="allow-scripts" style="width:100%;height:170px;background:white;border:1px solid #52664e;border-radius:6px"></iframe></div>':'')+(b.type==='lever'?'<div class="field"><button id="toggle">'+(b.on?'Turn OFF':'Turn ON')+'</button></div>':'')+'<div class="muted">Right-click or use Eraser to remove this block.</div>';
+if(b.type==='screen'){const editor=$('screenCode'),preview=$('screenPreview');editor.value=b.html||'';preview.srcdoc=b.html||'';editor.oninput=()=>{b.html=editor.value;preview.srcdoc=b.html;};}if($('toggle'))$('toggle').onclick=()=>{b.on=!b.on;evaluate();showInfo(b);draw()};if($('rotate'))$('rotate').onclick=()=>{b.orientation=(b.orientation+1)%4;evaluate();showInfo(b);draw()}
 }
 function act(e){let r=canvas.getBoundingClientRect(),p=screenToTile(e.clientX-r.left,e.clientY-r.top),b=get(p.x,p.y);if(e.button===2||tool==='erase'){put(p.x,p.y,'air');if(selected?.x===p.x&&selected?.y===p.y)select(null)}
 else if(tool==='inspect'){if(b){if(b.type==='lever'){b.on=!b.on;evaluate()}else if(b.type==='button'){b.pressedUntil=Date.now()+450;evaluate()}select(b)}else select(null)}
