@@ -55,14 +55,14 @@ function resize(){let r=world.getBoundingClientRect(),d=devicePixelRatio||1;canv
 function screenToTile(px,py){return{x:Math.floor((px-canvas.clientWidth/2)/ (TILE*cam.zoom)+cam.x),y:Math.floor((py-canvas.clientHeight/2)/(TILE*cam.zoom)+cam.y)}}
 function tileRect(x,y){let s=TILE*cam.zoom;return{x:(x-cam.x)*s+canvas.clientWidth/2-s/2,y:(y-cam.y)*s+canvas.clientHeight/2-s/2,s}}
 function neighbors(b){return [[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>get(b.x+dx,b.y+dy))}
-function isSource(b){return b&&(b.type==='lever'&&b.on||b.type==='button'&&b.pressedUntil>Date.now()||b.type==='torch'&&b.power>0)}
+function isSource(b){return b&&(b.type==='lever'&&b.on||b.type==='button'&&b.pressedUntil>Date.now()||b.type==='torch'&&b.power>0||b.type.startsWith('gate_')&&b.power>0)}
 function evaluate(){let list=[...blocks.values()];for(let b of list)b.power=0;
 for(let pass=0;pass<list.length+2;pass++){
  for(let b of list){let near=neighbors(b),adj=near.map(n=>n?.power||0),source=near.some(n=>n&&isSource(n));
  if(b.type==='lever')b.power=b.on?15:0;
  else if(b.type==='button')b.power=b.pressedUntil>Date.now()?15:0;
  else if(b.type==='torch'){let attached=near.some(n=>n&&n.type!=='dust'&&n.type!=='air'&&n.type!=='torch'&&n.power>0);b.power=attached?0:15}
- else if(b.type==='dust'){b.power=Math.max(0,...near.map(n=>n?.type==='dust'?n.power:((n&&['lever','button','torch','repeater','comparator'].includes(n.type))?n.power:0)))-1;if(source)b.power=15}
+ else if(b.type==='dust'){b.power=Math.max(0,...near.map(n=>n?.type==='dust'?n.power:((n&&['lever','button','torch','repeater','comparator'].includes(n.type)||n.type.startsWith('gate_'))?n.power:0)))-1;if(source)b.power=15}
  else if(b.type==='repeater'){let back=near[(b.orientation+2)%4];b.power=back&&back.power>0?15:0}
  else if(b.type==='comparator'){let vals=near.map(n=>n?.power||0);b.power=vals[0]>=Math.max(vals[1],vals[3])?vals[0]:0}
  else if(b.type.startsWith('gate_')){let inputs=near.filter(n=>n&&n.type==='dust').map(n=>n.power>0);let active=inputs.filter(Boolean).length;if(b.type==='gate_and')b.power=inputs.length>=2&&active===inputs.length?15:0;else if(b.type==='gate_or')b.power=active>0?15:0;else if(b.type==='gate_not')b.power=inputs.length>0&&!inputs[0]?15:0;else if(b.type==='gate_xor')b.power=active%2?15:0}
