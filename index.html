@@ -119,7 +119,7 @@ function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setT
 $('save').onclick=()=>{localStorage.setItem('enzy-3d-world',JSON.stringify([...blocks.values()].map(({mesh,...b})=>b)));toast('3D world saved')};
 $('load').onclick=()=>{try{const data=JSON.parse(localStorage.getItem('enzy-3d-world'));if(!Array.isArray(data))throw 0;for(const b of blocks.values())scene.remove(b.mesh);blocks.clear();data.forEach(b=>put(b.x,b.z,b.type,b));evaluate();showInfo(null);toast('3D world loaded')}catch{toast('No saved world found')}};
 
-evaluate();$('buildPanel').classList.remove('open');showInfo(null);resize();
+evaluate();$('buildPanel').classList.add('open');showInfo(null);resize();
 })();
 </script>
 </body></html>
